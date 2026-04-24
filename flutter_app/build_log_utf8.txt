@@ -1,0 +1,61 @@
+﻿Running Gradle task 'assembleRelease'...                        
+flutter : lib/services/sto
+rage_service.dart:30:39: 
+Error: Member not found: 
+'platform'.
+At line:1 char:1
++ flutter build apk > 
+build_log.txt 2>&1 ; 
+Get-Content build_log.txt 
+-E ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: (l  
+  ib/services/st...nd:    
+ 'platform'.:String) [    
+], RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+      final result = 
+await FilePicker.platform.
+pickFiles();
+                          
+            ^^^^^^^^
+Target 
+kernel_snapshot_program 
+failed: Exception
+
+
+FAILURE: Build failed 
+with an exception.
+
+* What went wrong:
+Execution failed for task 
+':app:compileFlutterBuildR
+elease'.
+> Process 'command 'D:\dev
+elop\flutter_windows_3.41.
+3-stable\flutter\bin\flutt
+er.bat'' finished with 
+non-zero exit value 1
+
+* Try:
+> Run with --stacktrace 
+option to get the stack 
+trace.
+> Run with --info or 
+--debug option to get 
+more log output.
+> Run with --scan to get 
+full insights.
+> Get more help at 
+https://help.gradle.org.
+
+BUILD FAILED in 25s
+Running Gradle task 'assembleRelease'...                           25.8s
+Gradle task 
+assembleRelease failed 
+with exit code 1

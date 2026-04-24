@@ -1,0 +1,224 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isUser(uid) {
+      return request.auth.uid == uid;
+    }
+    
+    function getUserRole(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
+    }
+    
+    function isStudent() {
+      return getUserRole(request.auth.uid) == 'student';
+    }
+    
+    function isInvestor() {
+      return getUserRole(request.auth.uid) == 'investor';
+    }
+    
+    function isMentor() {
+      return getUserRole(request.auth.uid) == 'mentor';
+    }
+    
+    function isAdmin() {
+      return getUserRole(request.auth.uid) == 'admin';
+    }
+
+    // USERS COLLECTION
+    match /users/{uid} {
+      // Anyone can read public user profile
+      allow read: if isAuthenticated();
+      
+      // Users can only write their own profile
+      allow write: if isUser(uid);
+      
+      // Users can read their own user document
+      allow read: if isUser(uid);
+    }
+
+    // IDEAS COLLECTION
+    match /ideas/{ideaId} {
+      // Anyone authenticated can read ideas
+      allow read: if isAuthenticated();
+      
+      // Students can create ideas
+      allow create: if isAuthenticated() && isStudent() && 
+                      request.resource.data.createdBy == request.auth.uid;
+      
+      // Only creator can update
+      allow update: if isAuthenticated() && 
+                     resource.data.createdBy == request.auth.uid;
+      
+      // Only creator can delete
+      allow delete: if isAuthenticated() && 
+                     resource.data.createdBy == request.auth.uid ||
+                     isAdmin();
+    }
+
+    // PROJECTS COLLECTION
+    match /projects/{projectId} {
+      // Anyone authenticated can read projects
+      allow read: if isAuthenticated();
+      
+      // Anyone authenticated can create projects
+      allow create: if isAuthenticated() && 
+                     request.resource.data.createdById == request.auth.uid;
+      
+      // Only creator or team members can update
+      allow update: if isAuthenticated() && (
+                     resource.data.createdById == request.auth.uid ||
+                     request.auth.uid in resource.data.members
+                   );
+      
+      // Only creator can delete
+      allow delete: if isAuthenticated() && 
+                     resource.data.createdById == request.auth.uid ||
+                     isAdmin();
+    }
+
+    // EVENTS COLLECTION
+    match /events/{eventId} {
+      // Anyone authenticated can read events
+      allow read: if isAuthenticated();
+      
+      // Only investors can create events
+      allow create: if isAuthenticated() && isInvestor() && 
+                     request.resource.data.createdBy == request.auth.uid;
+      
+      // Only creator can update
+      allow update: if isAuthenticated() && 
+                     resource.data.createdBy == request.auth.uid;
+      
+      // Only creator or admin can delete
+      allow delete: if isAuthenticated() && (
+                     resource.data.createdBy == request.auth.uid ||
+                     isAdmin()
+                   );
+    }
+
+    // SESSIONS COLLECTION (Mentor Sessions)
+    match /sessions/{sessionId} {
+      // Anyone authenticated can read sessions
+      allow read: if isAuthenticated();
+      
+      // Only mentors can create sessions
+      allow create: if isAuthenticated() && isMentor() && 
+                     request.resource.data.mentorId == request.auth.uid;
+      
+      // Only creator can update
+      allow update: if isAuthenticated() && 
+                     resource.data.mentorId == request.auth.uid;
+      
+      // Only creator or admin can delete
+      allow delete: if isAuthenticated() && (
+                     resource.data.mentorId == request.auth.uid ||
+                     isAdmin()
+                   );
+    }
+
+    // COLLABORATION REQUESTS
+    match /collaboration_requests/{requestId} {
+      // Users can read their own requests
+      allow read: if isAuthenticated() && (
+                   request.auth.uid == resource.data.senderId ||
+                   request.auth.uid == resource.data.receiverId
+                 );
+      
+      // Authenticated users can send collaboration requests
+      allow create: if isAuthenticated() && 
+                     request.resource.data.senderId == request.auth.uid;
+      
+      // Only receiver can update response
+      allow update: if isAuthenticated() && 
+                     resource.data.receiverId == request.auth.uid;
+      
+      // Sender can delete own request if pending
+      allow delete: if isAuthenticated() && 
+                     resource.data.senderId == request.auth.uid &&
+                     resource.data.status == 'pending';
+    }
+
+    // NOTIFICATIONS
+    match /notifications/{uid}/items/{notifId} {
+      // Users can only read their own notifications
+      allow read: if isUser(uid);
+      
+      // System can write notifications (simulated with custom claims)
+      allow write: if isAuthenticated() && isUser(uid);
+      
+      // Users can only delete their own notifications
+      allow delete: if isUser(uid);
+    }
+
+    // CHATS - One-to-one messages
+    match /chats/{chatId}/messages/{messageId} {
+      // Users can read their own chats
+      allow read: if isAuthenticated() && (
+                   request.auth.uid in chatId
+                 );
+      
+      // Users can send messages to chats they're part of
+      allow create: if isAuthenticated() && 
+                     request.resource.data.senderId == request.auth.uid &&
+                     request.auth.uid in chatId;
+    }
+
+    // INVESTMENT OFFERS
+    match /offers/{offerId} {
+      // Investors can read offers they created
+      // Students can read offers to them
+      allow read: if isAuthenticated() && (
+                   resource.data.fromInvestor == request.auth.uid ||
+                   resource.data.toStudent == request.auth.uid
+                 );
+      
+      // Only investors can create offers
+      allow create: if isAuthenticated() && isInvestor() && 
+                     request.resource.data.fromInvestor == request.auth.uid;
+      
+      // Only investor can update status
+      allow update: if isAuthenticated() && 
+                     resource.data.fromInvestor == request.auth.uid;
+      
+      // Only investor can delete
+      allow delete: if isAuthenticated() && 
+                     resource.data.fromInvestor == request.auth.uid ||
+                     isAdmin();
+    }
+
+    // PROJECT FEEDBACK
+    match /feedback/{feedbackId} {
+      // Mentors and project members can read feedback
+      allow read: if isAuthenticated() && (
+                   resource.data.mentorId == request.auth.uid ||
+                   request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.members
+                 );
+      
+      // Only mentors can create feedback
+      allow create: if isAuthenticated() && isMentor() && 
+                     request.resource.data.mentorId == request.auth.uid;
+      
+      // Mentor can update own feedback
+      allow update: if isAuthenticated() && 
+                     resource.data.mentorId == request.auth.uid;
+      
+      // Mentor or admin can delete
+      allow delete: if isAuthenticated() && (
+                     resource.data.mentorId == request.auth.uid ||
+                     isAdmin()
+                   );
+    }
+
+    // DEFAULT - DENY ALL
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

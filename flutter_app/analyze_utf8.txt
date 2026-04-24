@@ -1,0 +1,10 @@
+﻿Analyzing home_feed_screen.dart...
+
+  error - home_feed_screen.dart:802:13 - Expected to find ')'. - expected_token
+  error - home_feed_screen.dart:804:7 - Expected to find ';'. - expected_token
+  error - home_feed_screen.dart:804:8 - Expected an identifier. - missing_identifier
+  error - home_feed_screen.dart:804:8 - Unexpected text ';'. Try removing the text. - unexpected_token
+  error - home_feed_screen.dart:805:5 - Expected to find '}'. - expected_token
+  error - home_feed_screen.dart:805:6 - Expected to find ')'. - expected_token
+
+6 issues found.

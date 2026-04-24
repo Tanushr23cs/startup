@@ -1,0 +1,83 @@
+{
+  "project_info": {
+    "project_number": "10990419084",
+    "firebase_url": "https://smartsafety-41eeb-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "smartsafety-41eeb",
+    "storage_bucket": "smartsafety-41eeb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:10990419084:android:147aea47f73afe635bcfa9",
+        "android_client_info": {
+          "package_name": "com.example.flutter_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "10990419084-f0uas3jarvm36rppfjacltripa495ju0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2k68mAN0I3m7fwETIptqWv32Gfbvvogk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "10990419084-f0uas3jarvm36rppfjacltripa495ju0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "10990419084-1hhsf8ot5bu951l76a4iplc8ldmfn8u6.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:10990419084:android:c66fe18ad8dc62065bcfa9",
+        "android_client_info": {
+          "package_name": "com.example.innovate_hub"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "10990419084-f0uas3jarvm36rppfjacltripa495ju0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2k68mAN0I3m7fwETIptqWv32Gfbvvogk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "10990419084-f0uas3jarvm36rppfjacltripa495ju0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "10990419084-1hhsf8ot5bu951l76a4iplc8ldmfn8u6.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
